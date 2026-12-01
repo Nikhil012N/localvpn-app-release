@@ -1,82 +1,36 @@
-# LocalVPN — Standalone Release & Download Guide
+# LocalVPN — Standalone Releases
 
-**LocalVPN** is an on-device personal firewall and network monitor for Android. It blocks hidden background trackers, analytics, and unwanted API endpoints directly on your phone — **without routing your internet traffic through external servers, without cloud tracking, and without requiring root access.**
+LocalVPN is an on-device firewall and DNS network inspector for Android. It lets you see which domains apps contact in the background and block unwanted endpoints directly on your phone, without external VPN servers or root access.
 
----
+## What It Does
 
-## 🛡️ What Does LocalVPN Do?
+- **On-Device Filtering**: Uses Android's `VpnService` locally (`10.0.0.2`) to inspect and filter DNS queries in memory. Your traffic is never routed through third-party servers.
+- **Live Activity & Per-App View**: View timestamped DNS requests in real time or grouped by installed app.
+- **Custom Rules & Wildcards**: Block exact domains or entire subdomains (`*.example.com`), edit existing rules, and unblock domains or subdomains with one tap.
+- **Import & Export**: Sync blocklists from a URL, import `.txt` or hosts files from your device, and export your rules as a backup.
 
-Whenever apps on your phone connect to the internet, they send invisible domain lookups (called DNS requests) to load tracking scripts, analytics, and ads. 
+## Download
 
-**LocalVPN puts you in total control:**
-1. **Blocks Hidden Trackers & Analytics**: Silently blocks data-harvesting endpoints in the background before they can contact your phone.
-2. **100% Private (On-Device Loopback)**: Unlike commercial VPNs, LocalVPN runs an internal virtual firewall directly inside your device's memory (`10.0.0.2`). Your internet traffic never leaves your phone to an external VPN company.
-3. **Inspect App Traffic in Real Time**: View exactly which domains each app is contacting, see live 12-hour timestamped logs, and block or unblock any API with a single tap.
-4. **Custom Rules & Blocklist Feeds**: Import community blocklists or create your own custom domain and wildcard rules (`*.tracker.com`).
-5. **Battery-Friendly & E-Ink Optimized**: Clean, distraction-free matte interface designed for minimal CPU usage, low battery impact, and crisp readability on both AMOLED and E-Ink displays.
+Choose the APK that matches your device from [localvpn-app-release](https://github.com/Nikhil012N/localvpn-app-release):
 
----
+| APK File | Download | Device Type | Notes |
+| :--- | :--- | :--- | :--- |
+| `localVpn-v8a.apk` | [Download](https://github.com/Nikhil012N/localvpn-app-release/raw/main/localVpn-v8a.apk) | Modern Android phones (64-bit ARM) | Recommended for most devices (Samsung, Pixel, Xiaomi, OnePlus, etc.). |
+| `localVpn-universal.apk` | [Download](https://github.com/Nikhil012N/localvpn-app-release/raw/main/localVpn-universal.apk) | All devices (Universal) | Works on any Android phone, tablet, or emulator if you are unsure of your CPU. |
+| `localVpn-v7a.apk` | [Download](https://github.com/Nikhil012N/localvpn-app-release/raw/main/localVpn-v7a.apk) | Older 32-bit ARM phones | For older budget devices. |
+| `localVpn-x86_64.apk` | [Download](https://github.com/Nikhil012N/localvpn-app-release/raw/main/localVpn-x86_64.apk) | 64-bit PC emulators & ChromeOS | For Android Studio Emulator, BlueStacks, LDPlayer, or x86_64 Chromebooks. |
+| `localVpn-x86.apk` | [Download](https://github.com/Nikhil012N/localvpn-app-release/raw/main/localVpn-x86.apk) | 32-bit PC emulators & tablets | For older 32-bit x86 emulators or Intel Atom tablets. |
 
-## 📥 Which File Should I Download?
+## Installation
 
-Find the APK matching your device type in the table below:
+1. Download the APK matching your device from the table above.
+2. Open the `.apk` file from your **Downloads** folder.
+3. If prompted with *Install unknown apps*, enable **Allow from this source** in Settings.
+4. Tap **Install**, open **LocalVPN**, and tap **Turn On Protection**.
+5. Accept the standard Android VPN connection prompt to start local filtering.
 
-| APK File | Recommended For | Description |
-| :--- | :--- | :--- |
-| **`app-arm64-v8a-release.apk`** | **95% of Modern Android Phones** | **Most Popular.** For Samsung Galaxy, Google Pixel, Xiaomi, OnePlus, Motorola, Vivo, Oppo, Nothing, etc. (Android 8.0+). Smallest file size, best battery efficiency. |
-| **`app-universal-release.apk`** | **All Devices (Universal Fallback)** | **Choose this if you don't know your phone's processor.** Contains code for all architectures. Works on any phone, tablet, or emulator. |
-| **`app-armeabi-v7a-release.apk`** | **Older 32-bit Phones** | For older budget smartphones manufactured prior to 2017–2018. |
-| **`app-x86_64-release.apk`** | **PC Emulators & ChromeOS** | For 64-bit Android on PC emulators (BlueStacks, LDPlayer, Android Studio emulator) and Intel/AMD Chromebooks. |
-| **`app-x86-release.apk`** | **32-bit PC Emulators / Tablets** | For older 32-bit Intel Atom tablets or legacy PC emulators. |
+## Release Info
 
----
-
-## 📲 How to Install (Step-by-Step)
-
-1. **Download the APK** matching your phone from the table above.
-2. Open your phone's **Downloads** folder and tap the `.apk` file.
-3. If Android prompts you with *"Install unknown apps"*, tap **Settings** and toggle **"Allow from this source"**.
-4. Tap **Install**, then open **LocalVPN**.
-5. Tap **"Turn On Protection"**. When Android shows the standard system prompt:
-   > *"LocalVPN wants to set up a VPN connection that allows it to monitor network traffic..."*  
-   Tap **OK**. (This is Android's required permission for local firewall loopbacks).
-
----
-
-## ⚙️ How It Works (Under the Hood)
-
-```
-[ Your Apps ] ───▶ [ LocalVPN On-Device Engine ]
-                          │
-          ┌───────────────┴───────────────┐
-          ▼                               ▼
-    [ Tracker / Ad ]              [ Safe Traffic ]
-     Rule Matched?                  Rule Matched?
-          │                               │
-       🚫 BLOCKED                       ✅ ALLOWED
-  (Returned 0.0.0.0 locally)     (Forwarded to Secure DNS 1.1.1.1)
-```
-
-- When an app makes an outbound query, LocalVPN checks your blocklist in real time.
-- If the domain matches a blocked tracker, it is instantly sinkholed (`0.0.0.0`).
-- If the domain is clean, it passes directly through to your Wi-Fi or mobile data without delay.
-- Everything is logged locally in your phone's private storage so you can review it in the **Activity** tab anytime.
-
----
-
-## 📋 App Release Version
-
-- **Current Version**: `v0.0.1`
-- **Target OS**: Android 8.0 (Oreo / API 26) through Android 15/16 (API 36)
-- **Permissions Required**:
-  - `VpnService`: Required by Android to create a local firewall loopback.
-  - `Internet`: Used strictly by Google AdMob and custom blocklist URL imports.
-  - `Query All Packages`: Enables identifying and displaying app icons in your traffic logs.
-
----
-
-## 🔒 Privacy Guarantee
-
-- **No Remote VPN Servers**: LocalVPN does not route or tunnel your traffic through third-party servers.
-- **No Personal Data Harvesting**: Your browsing history and network queries are never uploaded or sold.
-- **Open & Transparent**: Logs remain on your physical hardware in a local SQLite database that you can clear or export at any time.
+- **Version**: `0.0.2`
+- **Supported Android**: Android 8.0 (API 26) to Android 16 (API 36)
+- **Developer**: Nikhil Kumar
