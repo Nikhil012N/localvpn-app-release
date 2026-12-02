@@ -31,6 +31,6 @@ Choose the APK that matches your device from [localvpn-app-release](https://gith
 
 ## Release Info
 
-- **Version**: `0.0.2`
+- **Version**: `1.0.0`
 - **Supported Android**: Android 8.0 (API 26) to Android 16 (API 36)
 - **Developer**: Nikhil Kumar
